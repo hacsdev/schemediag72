@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Опросник ранних дезадаптивных схем</title>
+<style>
+:root{--bg:#faf8f5;--fg:#232323;--mut:#6a6a6a;--card:#fff;--ac:#4f6bd8;--acfg:#fff;--bd:#e0dbd2;--bar:#e9e5dc;--sel:#e8edff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1f;--fg:#ececec;--mut:#a0a0a8;--card:#27272b;--ac:#8ea2ff;--acfg:#14141a;--bd:#3a3a40;--bar:#38383e;--sel:#30365a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1c1f;--fg:#ececec;--mut:#a0a0a8;--card:#27272b;--ac:#8ea2ff;--acfg:#14141a;--bd:#3a3a40;--bar:#38383e;--sel:#30365a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:8px 0 12px}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:.92rem}
+button{font:inherit;color:inherit;cursor:pointer}
+.go{background:var(--ac);color:var(--acfg);border:0;border-radius:12px;padding:14px 20px;width:100%;font-weight:600;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:0 0 10px}
+.opt.on{background:var(--sel);border-color:var(--ac)}
+.opt b{display:inline-block;width:1.6em;color:var(--ac)}
+.q{font-size:1.2rem;font-weight:600;margin:22px 0 20px;min-height:4.2em}
+.pb{height:6px;background:var(--bar);border-radius:3px;overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.back{background:none;border:0;color:var(--mut);padding:6px 0}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.row.hi{border-color:var(--ac)}
+.rh{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.bar{height:8px;background:var(--bar);border-radius:4px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.lv{font-size:.85rem;color:var(--mut)}
+.dm{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
+.hid{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="intro">
+<h1>Опросник ранних дезадаптивных схем</h1>
+<p>72 утверждения по 18 схемам Джеффри Янга. Оценивайте не то, с чем согласны логически, а то, что откликается внутри: как вы чувствуете себя в таких ситуациях большую часть жизни.</p>
+<p class="mut">Займёт около 10 минут. Первая реакция обычно точнее долгих раздумий. Это инструмент самонаблюдения, а не диагноз: надёжная оценка — опросник YSQ со схема-терапевтом. Ответы остаются только на вашем устройстве.</p>
+<button class="go" id="start">Начать</button>
+</section>
+<section id="quiz" class="hid">
+<div class="top"><button class="back" id="back">← Назад</button><span class="mut" id="cnt"></span></div>
+<div class="pb"><i id="pb"></i></div>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+</section>
+<section id="res" class="hid"></section>
+</main>
+<script>
+const S=[
+["Покинутость","Разобщённость и отвержение",["Близкие рано или поздно уйдут.","Если я расслаблюсь в отношениях, меня бросят.","Пауза в общении заставляет думать, что меня разлюбили.","На людей нельзя рассчитывать надолго."]],
+["Недоверие","Разобщённость и отвержение",["Люди используют или ранят, если дать им шанс.","За добротой обычно скрывается корысть.","Лучше не подпускать близко, чем потом пострадать.","Меня обязательно предадут."]],
+["Эмоциональная депривация","Разобщённость и отвержение",["Никто по-настоящему не заботится обо мне.","Другие не поймут, что я чувствую.","Мне достаётся меньше тепла, чем другим.","Просить о поддержке бесполезно или стыдно."]],
+["Дефектность и стыд","Разобщённость и отвержение",["Со мной что-то не так на самом глубоком уровне.","Если люди узнают меня по-настоящему, они отвернутся.","Я недостоин любви, пока не заслужу её.","Любая критика подтверждает, что я плохой."]],
+["Социальная изоляция","Разобщённость и отвержение",["Я не такой, как все.","Я не вписываюсь ни в одну группу.","Другим вместе легко, а я всегда сбоку.","Со мной людям неинтересно."]],
+["Зависимость и некомпетентность","Нарушенная автономия",["Сам я не справлюсь с повседневными задачами.","Мне нужен кто-то сильнее, чтобы принимать решения.","Я не доверяю собственному суждению.","Любая новая задача кажется мне слишком сложной."]],
+["Уязвимость к вреду","Нарушенная автономия",["Вот-вот случится катастрофа.","Мир опасен, нужно всё время быть начеку.","Малейший симптом может означать серьёзную болезнь.","Хорошо обеспеченная жизнь легко может рухнуть."]],
+["Запутанность","Нарушенная автономия",["Я не существую отдельно от близких.","Если родителю или партнёру плохо, я за это отвечаю.","Я не знаю, чего хочу сам.","Отдалиться от близких значит предать их."]],
+["Неуспешность","Нарушенная автономия",["Я хуже других справляюсь с учёбой и работой.","Рано или поздно все увидят, что я неудачник.","Мои успехи случайны, а провалы закономерны.","Мне просто не хватает способностей."]],
+["Привилегированность","Нарушенные границы",["Правила не для меня, я заслуживаю особого отношения.","Мои потребности важнее потребностей других.","Меня сильно раздражает, когда мне отказывают.","Я имею право получать своё, даже если другим это неудобно."]],
+["Недостаточный самоконтроль","Нарушенные границы",["Я плохо переношу дискомфорт и скуку.","Если трудно, я предпочитаю бросить.","Мне сложно довести дело до конца.","Сдерживать импульсы и эмоции мне не по силам."]],
+["Подчинение","Направленность на других",["Если я скажу «нет», будут последствия.","Мои желания второстепенны, главное — избежать конфликта.","Проще уступить, чем бороться.","Злиться на других мне нельзя."]],
+["Самопожертвование","Направленность на других",["Я должен помогать другим, даже в ущерб себе.","Думать о себе эгоистично.","Если не я, то никто не справится.","Моя ценность в том, что я полезен."]],
+["Поиск одобрения","Направленность на других",["Я хорош настолько, насколько меня хвалят.","Чужое мнение важнее моего собственного.","Мне нужно быть заметным и впечатляющим.","Неодобрение окружающих мне невыносимо."]],
+["Негативизм и пессимизм","Сверхбдительность и подавление",["Всё хорошее скоро закончится.","Я в первую очередь замечаю то, что может пойти не так.","Радоваться заранее опасно, можно сглазить.","Жизнь в основном состоит из боли и разочарований."]],
+["Эмоциональное подавление","Сверхбдительность и подавление",["Проявлять чувства слабо или неловко.","Если я начну плакать или злиться, то не смогу остановиться.","Лучше держать всё внутри и оставаться рациональным.","Нежность и уязвимость нужно скрывать."]],
+["Жёсткие стандарты","Сверхбдительность и подавление",["Я должен делать всё безупречно.","Отдых надо заслужить.","Ошибка равна провалу.","Достаточно хорошего не бывает."]],
+["Наказание","Сверхбдительность и подавление",["За ошибки нужно расплачиваться.","Я не заслуживаю прощения.","Слабости надо искоренять, а не принимать.","Если что-то пошло не так, нужно найти виноватого и наказать."]]
+];
+S.splice(14,0,["Социальная изоляция 2","",[]]);S.splice(14,1);
+const L=["Совсем не характерно","Скорее не характерно","Отчасти характерно","Скорее характерно","Очень характерно"];
+const $=id=>document.getElementById(id);
+let items,ans,i;
+function start(){
+  items=[];S.forEach((s,k)=>s[2].forEach(t=>items.push({k,t})));
+  for(let n=items.length-1;n>0;n--){const m=Math.floor(Math.random()*(n+1));[items[n],items[m]]=[items[m],items[n]];}
+  ans=new Array(items.length).fill(0);i=0;
+  $("intro").classList.add("hid");$("res").classList.add("hid");$("quiz").classList.remove("hid");show();window.scrollTo(0,0);
+}
+function show(){
+  $("cnt").textContent=(i+1)+" / "+items.length;
+  $("pb").style.width=(i/items.length*100)+"%";
+  $("q").textContent=items[i].t;
+  $("back").style.visibility=i?"visible":"hidden";
+  const o=$("opts");o.innerHTML="";
+  L.forEach((l,v)=>{
+    const b=document.createElement("button");b.className="opt"+(ans[i]===v+1?" on":"");
+    b.innerHTML="<b>"+(v+1)+"</b> "+l;
+    b.onclick=()=>{ans[i]=v+1;if(i<items.length-1){i++;show();}else done();};
+    o.appendChild(b);
+  });
+}
+function lvl(a){return a>=4?"Выраженно":a>=3?"Заметно":a>=2?"Слабо":"Почти не проявляется";}
+function done(){
+  $("quiz").classList.add("hid");
+  const sum=S.map(()=>0),n=S.map(()=>0);
+  items.forEach((it,j)=>{sum[it.k]+=ans[j];n[it.k]++;});
+  const r=S.map((s,k)=>({name:s[0],dom:s[1],a:sum[k]/n[k]})).sort((x,y)=>y.a-x.a);
+  const top=r.filter(x=>x.a>=3.5).slice(0,5);
+  let h="<h1>Ваши результаты</h1><p class=\"mut\">Средний балл от 1 до 5 по каждой схеме. Ориентир: 4 и выше — схема, скорее всего, активна; 3–4 — заметна в отдельных ситуациях. Это не диагноз.</p>";
+  h+=top.length?"<p><b>Что откликнулось сильнее всего:</b> "+top.map(x=>x.name).join(", ")+".</p>":"<p>Высоких оценок нет: ни одна схема не набрала 3,5 и выше.</p>";
+  let d="";
+  r.forEach(x=>{
+    if(x.dom!==d&&false){}
+    h+="<div class=\"row"+(x.a>=3.5?" hi":"")+"\"><div class=\"rh\"><span>"+x.name+"</span><span>"+x.a.toFixed(1).replace(".",",")+"</span></div><div class=\"bar\"><i style=\"width:"+((x.a-1)/4*100)+"%\"></i></div><div class=\"lv\">"+lvl(x.a)+" · "+x.dom+"</div></div>";
+  });
+  h+="<p class=\"mut\">Если несколько высоких схем идут из одного домена, обычно это единый сюжет, а не набор разных проблем. Разобрать результат лучше со схема-терапевтом.</p><button class=\"go\" id=\"again\">Пройти заново</button>";
+  $("res").innerHTML=h;$("res").classList.remove("hid");$("again").onclick=start;window.scrollTo(0,0);
+}
+$("start").onclick=start;
+$("back").onclick=()=>{if(i>0){i--;show();}};
+</script>
+</body>
+</html>
